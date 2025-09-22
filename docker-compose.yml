@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: neuroo-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: neuroo
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - neuroo-network
+
+  # Backend API Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: neuroo-backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongodb:27017/neuroo
+      JWT_SECRET: supersecretkey
+      NLP_URL: http://nlp-service:8001/analyze
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+    depends_on:
+      - mongodb
+      - nlp-service
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - neuroo-network
+
+  # NLP Service
+  nlp-service:
+    build:
+      context: ./nlp_service
+      dockerfile: Dockerfile
+    container_name: neuroo-nlp
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      PYTHONUNBUFFERED: 1
+    volumes:
+      - ./nlp_service:/app
+    networks:
+      - neuroo-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  neuroo-network:
+    driver: bridge
+
+# Additional Dockerfiles would be needed:
+
+# backend/Dockerfile:
+# FROM node:18-alpine
+# WORKDIR /app
+# COPY package*.json ./
+# RUN npm install
+# COPY . .
+# EXPOSE 4000
+# CMD ["npm", "start"]
+
+# nlp_service/Dockerfile:
+# FROM python:3.11-slim
+# WORKDIR /app
+# COPY requirements.txt .
+# RUN pip install -r requirements.txt
+# RUN python -m spacy download en_core_web_sm
+# COPY . .
+# EXPOSE 8001
+# CMD ["python", "main.py"]

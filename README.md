@@ -1,43 +1,6 @@
-# neuroo
-the next level stuff 
-# Neuroo - Starter (Hackathon)
+# Neuroo - AI-Powered Innovation Platform
 
-## Prereqs
-- Node.js >= 18
-- Python 3.9+
-- MongoDB Atlas (or local MongoDB)
-- (Optional) Cloudinary account for media
+Neuroo is a complete full-stack application that connects innovative ideas with the right collaborators using AI-powered analysis and matching. The platform enables idea submission, NLP-based analysis, real-time collaboration, and equity management.
 
-## Setup
+## 🏗️ Architecture
 
-### 1) NLP service
-cd nlp_service
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python -m spacy download en_core_web_sm
-python main.py
-
-### 2) Backend
-cd backend
-npm install
-# create .env matching .env.example
-node src/index.js
-# seed demo data (optional)
-node src/seed/seed.js
-
-### 3) Frontend
-cd frontend
-npm install
-# ensure tailwind dependencies installed (postcss + autoprefixer)
-npm run dev
-
-## URLs
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:4000
-- NLP Service: http://localhost:8001
-
-## Notes
-- The backend calls NLP service after idea submission. Seed script creates basic users and ideas.
-- Auth is JWT-based. Use /auth/signup and /auth/login endpoints to get token stored in localStorage (frontend handles this).
-- Cloudinary integration is optional; if you set credentials, backend will be ready to upload media.
